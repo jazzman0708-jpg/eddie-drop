@@ -86,8 +86,16 @@
 
   function normalize(s) {
     var pv = s.previews || {};
-    var url = pv['preview-hq-mp3'] || pv['preview-lq-mp3'];
+    var mp3 = pv['preview-hq-mp3'] || pv['preview-lq-mp3'];
+    var ogg = pv['preview-hq-ogg'] || pv['preview-lq-ogg'];
+    var url = mp3 || ogg;
     if (!url) return null;                       // 미리듣기가 없으면 쓸 수 없다
+
+    // 미리듣기로 쓸 수 있는 주소를 모두 담는다.
+    // 윈도우 프리미어 중에는 mp3 를 읽지 못하는 것이 있어서, 그럴 때 ogg 로 넘어간다.
+    var previews = [];
+    if (mp3) previews.push({ url: mp3, mime: 'audio/mpeg' });
+    if (ogg) previews.push({ url: ogg, mime: 'audio/ogg; codecs=vorbis' });
 
     var img = s.images || {};
 
@@ -104,8 +112,9 @@
       license: s.license || '',
       waveform: img.waveform_m || img.waveform_l || '',
       preview: url,
-      files: [{ url: url, ext: 'mp3' }],
-      ext: 'mp3'
+      previews: previews,
+      files: [{ url: url, ext: mp3 ? 'mp3' : 'ogg' }],
+      ext: mp3 ? 'mp3' : 'ogg'
     };
   }
 

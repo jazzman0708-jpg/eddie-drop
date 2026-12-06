@@ -25,9 +25,15 @@
   // 한 번에 하나만 재생한다
   var player = null;
   var playingRow = null;
+  var playTurn = 0;      // 재생을 새로 시작할 때마다 올린다 (늦게 오는 실패 알림 걸러내기)
 
   function stopAll() {
-    if (player) { try { player.pause(); } catch (e) {} }
+    playTurn++;
+    if (player) {
+      try { player.pause(); } catch (e) {}
+      player.onerror = null;
+      player.onended = null;
+    }
     if (playingRow) { playingRow.classList.remove('playing'); playingRow = null; }
   }
 
@@ -419,21 +425,74 @@
   };
 
   // ---------------- 미리듣기 ----------------
+
+  /**
+   * 이 컴퓨터에서 들을 수 있는 순서대로 미리듣기 주소를 늘어놓는다.
+   * 프리미어 안에서 도는 브라우저는 컴퓨터마다 읽을 수 있는 소리 형식이 달라서
+   * (윈도우에서는 mp3 를 못 읽는 경우가 있다) 읽을 수 있다고 한 것부터 시도한다.
+   */
+  function playOrder(item) {
+    var list = (item.previews && item.previews.length)
+      ? item.previews.slice()
+      : (item.preview ? [{ url: item.preview, mime: 'audio/mpeg' }] : []);
+
+    var probe = new Audio();
+    var sure = [], maybe = [], rest = [];
+    for (var i = 0; i < list.length; i++) {
+      var can = '';
+      try { can = probe.canPlayType(list[i].mime); } catch (e) {}
+      if (can === 'probably')  sure.push(list[i]);
+      else if (can === 'maybe') maybe.push(list[i]);
+      else                      rest.push(list[i]);   // 못 읽는다고 해도 마지막에 한 번은 해 본다
+    }
+    return sure.concat(maybe, rest);
+  }
+
   SfxTab.prototype.togglePlay = function (item) {
     var row = item.__row;
     if (playingRow === row && player && !player.paused) { stopAll(); return; }
 
     stopAll();
     if (!player) player = new Audio();
-    player.src = item.preview;
-    player.currentTime = 0;
-    applyVolume();
-    player.play().catch(function (e) {
-      Eddie.ui.toast('미리듣기를 재생하지 못했습니다: ' + (e.message || e));
-    });
+
+    var list = playOrder(item);
+    if (!list.length) { Eddie.ui.toast('이 소리는 미리듣기 파일이 없어요'); return; }
+
+    var turn = playTurn;      // stopAll 이 방금 올려 둔 번호
+    var at = 0;
+    var step = 0;             // 몇 번째 시도인지 (한 번 실패에 두 번 넘어가지 않게)
+
+    // 한 번 실패하면 error 와 play() 양쪽에서 알려 온다.
+    // 그대로 두면 후보를 한 번에 두 개씩 건너뛰어서, 같은 시도에서 온 것만 받는다.
+    function failed(mine) {
+      if (turn !== playTurn) return;            // 그새 다른 소리를 눌렀다
+      if (mine !== step) return;                // 이미 다음 것으로 넘어갔다
+      tryNext();
+    }
+
+    function tryNext() {
+      if (turn !== playTurn) return;
+      if (at >= list.length) {
+        stopAll();
+        Eddie.ui.toast('미리듣기 소리가 나오지 않아요 — 타임라인에 넣으면 소리는 정상이에요');
+        return;
+      }
+      var mine = ++step;
+      var src = list[at++];
+      player.src = src.url;
+      try { player.currentTime = 0; } catch (e) {}
+      applyVolume();
+      // 형식을 못 읽으면 error 로 온다 → 다음 형식으로 넘어간다
+      player.onerror = function () { failed(mine); };
+      var p = player.play();
+      if (p && p.catch) p.catch(function () { failed(mine); });
+    }
+
+    player.onended = function () { stopAll(); };
+
     row.classList.add('playing');
     playingRow = row;
-    player.onended = function () { stopAll(); };
+    tryNext();
   };
 
   // ---------------- 넣기 ----------------

@@ -6,9 +6,19 @@
 (function (global) {
   'use strict';
 
-  var STORE = 'eddieDrop.cache.v1';
+  // 저장해 둔 결과의 생김새가 바뀌면 이 번호를 올린다.
+  // (v2 = 효과음에 미리듣기 주소를 여러 개 담기 시작한 판)
+  var STORE = 'eddieDrop.cache.v2';
+  var OLD_STORES = ['eddieDrop.cache.v1'];
   var MAX_ENTRIES = 40;          // localStorage 용량을 넘지 않게
   var DAY = 24 * 60 * 60 * 1000;
+
+  // 옛 판에 저장해 둔 것은 생김새가 달라서 쓰지 않는다. 자리만 차지하니 지운다.
+  (function () {
+    for (var i = 0; i < OLD_STORES.length; i++) {
+      try { localStorage.removeItem(OLD_STORES[i]); } catch (e) {}
+    }
+  })();
 
   function read() {
     try { return JSON.parse(localStorage.getItem(STORE) || '{}'); }

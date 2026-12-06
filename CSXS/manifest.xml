@@ -38,6 +38,10 @@
             <Parameter>--allow-file-access-from-files</Parameter>
             <Parameter>--enable-nodejs</Parameter>
             <Parameter>--mixed-context</Parameter>
+            <!-- 윈도우에서 미리듣기 소리가 안 나오던 문제.
+                 크로미엄이 소리를 따로 떨어진 과정에서 내보내는데,
+                 프리미어 안에서는 그 소리가 스피커까지 가지 못하는 경우가 있다. -->
+            <Parameter>--disable-features=AudioServiceOutOfProcess,AudioServiceSandbox</Parameter>
           </CEFCommandLine>
         </Resources>
         <Lifecycle>
