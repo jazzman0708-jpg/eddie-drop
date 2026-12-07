@@ -23,5 +23,21 @@
       "sha256": "51699454791befc8d975b5c2addf2f5756014df97d9faa16f06be400f194da71"
     },
     "requiresInstaller": false
+  },
+  "eddie-cleaner": {
+    "version": "1.0.1",
+    "date": "2026-12-07",
+    "url": "https://www.youtubeeddie.co.kr/channels/L2NoYW5uZWxzLzE1NzQ2/B00012/posts/783121",
+    "notes": "설정에 [업데이트] · [오류 보고 · 문의하기] 버튼이 생겼어요",
+    "reportUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfs1kq65arZMGzk9Hnv4qyhcVHskMLf_MVt6pnnwakWVLq6XA/viewform?usp=pp_url&entry.313801160=ECVER&entry.481104678=PPROVER&entry.684466220=PPROLANG&entry.803555383=LASTACT&entry.1711306640=OSINFO",
+    "mac": {
+      "zxp": "https://github.com/jazzman0708-jpg/eddie-drop/releases/download/eddie-cleaner-v1.0.1/EddieCleaner-1.0.1-mac.zxp",
+      "sha256": "c278e25ca6ac6f97b46ae302deb1c169ed6efc14a8eb4bc4176bdc6b6309aad1"
+    },
+    "win": {
+      "zxp": "https://github.com/jazzman0708-jpg/eddie-drop/releases/download/eddie-cleaner-v1.0.1/EddieCleaner-1.0.1-win.zxp",
+      "sha256": "dbd86bd45e822b00aeae4ef316632cecd97c61aa8ef9fc32402659b8f8ccf501"
+    },
+    "requiresInstaller": false
   }
 }
