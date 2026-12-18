@@ -5,22 +5,22 @@
   "sha256": "adca270c390ca1eb27ff6969c4f8d83e484e33747ff7de82a2eb029323e26004",
   "notes": "효과음 미리듣기가 조용하던 문제를 고쳤습니다 (윈도우). 한 가지 소리 형식이 막히면 다른 형식으로 알아서 바꿔 틉니다.",
   "eddie-pad": {
-    "version": "1.2.6",
-    "date": "2026-11-24",
+    "version": "1.2.7",
+    "date": "2026-12-18",
     "url": "",
-    "notes": "[디자인] 탭에 '프리미어 기본' 테마가 생겼어요 — 프리미어 원래 패널과 같은 색·글꼴에 평평한 네모 버튼",
+    "notes": "검색창으로 '변형' 효과를 넣을 때 '균일 비율' 체크가 풀려서 들어오던 문제를 고쳤어요",
     "noticeUrl": "",
     "reportUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdBynPaKJy1icWnrhNjqZATLX-18yMQTPq97zCUuw2JS2UQMA/viewform?usp=pp_url&entry.313801160=PADVER&entry.481104678=PPROVER&entry.684466220=PPROLANG&entry.803555383=LASTPRESET&entry.1711306640=OSINFO",
     "upgradeUrl": "https://www.youtubeeddie.co.kr/channels/L2NoYW5uZWxzLzE1NzQ2",
     "profileUrl": "https://www.youtubeeddie.co.kr/channels/L2NoYW5uZWxzLzE1NzQ2/settings",
     "regUrl": "https://eddie-pad.eddiepadad.workers.dev",
     "mac": {
-      "zxp": "https://eddie-pad.eddiepadad.workers.dev/updates/EddiePad-1.2.6-mac.zxp",
-      "sha256": "cac6843ffeeae48ce6fcd03a5257589e3f3ac1338c54570067353131fc2d0e74"
+      "zxp": "https://eddie-pad.eddiepadad.workers.dev/updates/EddiePad-1.2.7-mac.zxp",
+      "sha256": "98bb2d0bd4ff3c3bcc0acadc728dd89b3b4edfcdedd67896e7ee09ec779e54d2"
     },
     "win": {
-      "zxp": "https://eddie-pad.eddiepadad.workers.dev/updates/EddiePad-1.2.6-win.zxp",
-      "sha256": "51699454791befc8d975b5c2addf2f5756014df97d9faa16f06be400f194da71"
+      "zxp": "https://eddie-pad.eddiepadad.workers.dev/updates/EddiePad-1.2.7-win.zxp",
+      "sha256": "058f34294563faaac74ccb58cb67839c3636388404daba68f3ec96aeeb06ba2f"
     },
     "requiresInstaller": false
   },
