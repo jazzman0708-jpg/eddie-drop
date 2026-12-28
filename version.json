@@ -1,9 +1,9 @@
 {
-  "version": "1.1.4",
-  "date": "2026-12-06",
-  "url": "https://github.com/jazzman0708-jpg/eddie-drop/releases/download/v1.1.4/eddie-drop-plugin-1.1.4.zip",
-  "sha256": "adca270c390ca1eb27ff6969c4f8d83e484e33747ff7de82a2eb029323e26004",
-  "notes": "효과음 미리듣기가 조용하던 문제를 고쳤습니다 (윈도우). 한 가지 소리 형식이 막히면 다른 형식으로 알아서 바꿔 틉니다.",
+  "version": "1.1.5",
+  "date": "2026-12-28",
+  "url": "https://github.com/jazzman0708-jpg/eddie-drop/releases/download/v1.1.5/eddie-drop-plugin-1.1.5.zip",
+  "sha256": "09074695c974b2e729c479f03e8772b53008eea5a3ada9bfbce80f3010511a94",
+  "notes": "문의하기가 메일 대신 문의 양식으로 열립니다. 버전·프리미어 정보가 저절로 채워져서 더 빨리 봐드릴 수 있어요.",
   "eddie-pad": {
     "version": "1.2.7",
     "date": "2026-12-18",
