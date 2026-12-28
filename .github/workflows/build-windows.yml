@@ -74,7 +74,14 @@ jobs:
             || ./build/tools/ZXPSignCmd.exe -sign build/stage "build/EddieDrop.zxp" \
               build/certs/selfsigned.p12 "$PASS"
           mkdir -p installer/app
-          unzip -q build/EddieDrop.zxp -d installer/app
+          # 윈도우 러너에 unzip 이 없을 때가 있어서 쓸 수 있는 것을 차례로 쓴다
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q build/EddieDrop.zxp -d installer/app
+          elif command -v 7z >/dev/null 2>&1; then
+            7z x -y -oinstaller/app build/EddieDrop.zxp >/dev/null
+          else
+            tar -xf build/EddieDrop.zxp -C installer/app
+          fi
           test -f installer/app/META-INF/signatures.xml || { echo "::error::서명 파일이 없습니다"; exit 1; }
           echo "설치할 파일 $(find installer/app -type f | wc -l)개"
 
