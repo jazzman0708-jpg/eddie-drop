@@ -363,14 +363,79 @@
   // ==================================================================
   var CONTACT_EMAIL = 'rookietwo@naver.com';
 
-  /** 메일에 미리 채워 넣을 환경 정보 (개인 정보는 담지 않는다) */
-  function envLines() {
-    var lines = [];
-    lines.push('Eddie Drop ' + Eddie.version);
-    lines.push(Eddie.platform.isWin ? 'Windows' : 'macOS');
+  /**
+   * 문의 폼 (구글 폼).
+   * 대문자로 적어 둔 자리는 보내기 직전에 진짜 값으로 바뀐다.
+   * 폼을 새로 만들면 이 주소와 entry 번호만 갈아끼우면 된다.
+   */
+  var REPORT_FORM =
+    'https://docs.google.com/forms/d/e/' +
+    '1FAIpQLSfSGS0iDKFdDWSpyQwowy3fFE1mL4i79eX6kUvqBf413TJsXA/viewform?usp=pp_url' +
+    '&entry.313801160=EDVER' +      // 플러그인 버전
+    '&entry.481104678=PPROVER' +    // 프리미어 버전
+    '&entry.684466220=PPROLANG' +   // 프리미어 화면 언어
+    '&entry.803555383=LASTACT' +    // 마지막으로 보던 탭
+    '&entry.1711306640=OSINFO';     // 운영체제
+
+  var TAB_NAMES = {
+    video: '영상', image: '이미지', gif: '밈', sticker: '스티커',
+    sfx: '효과음', emoji: '이모지', files: '내 파일', settings: '설정'
+  };
+
+  /** 프리미어 화면 언어 (한국어판인지 영어판인지 알면 문제를 훨씬 빨리 찾는다) */
+  function hostLang() {
+    try {
+      var cs = Eddie.host.cs;
+      var env = (cs && cs.getHostEnvironment) ? cs.getHostEnvironment() : null;
+      if (env && env.appUILocale) return env.appUILocale;
+    } catch (e) {}
+    return '모름';
+  }
+
+  /** 운영체제 */
+  function osInfo() {
+    var name = Eddie.platform.isWin ? 'Windows' : 'macOS';
+    try {
+      var os = (typeof require === 'function') ? require('os') : null;
+      if (os && os.release) name += ' ' + os.release();
+    } catch (e) {}
+    return name;
+  }
+
+  /** 마지막으로 보고 있던 탭 */
+  function lastTabName() {
+    var key = '';
+    try { key = localStorage.getItem('eddieDrop.lastTab') || ''; } catch (e) {}
+    return TAB_NAMES[key] || key || '모름';
+  }
+
+  /** 문의 폼에 미리 채워 넣을 값 (개인 정보는 담지 않는다) */
+  function reportValues() {
     var d = Eddie.premiere.lastPing;
-    if (d) lines.push('Premiere Pro ' + d.version);
-    return lines;
+    return {
+      EDVER:    'Eddie Drop ' + Eddie.version,
+      PPROVER:  (d && d.version) ? d.version : '연결 안 됨',
+      PPROLANG: hostLang(),
+      LASTACT:  lastTabName(),
+      OSINFO:   osInfo()
+    };
+  }
+
+  /** 자리를 진짜 값으로 바꾼 문의 폼 주소 */
+  function reportUrl() {
+    var v = reportValues();
+    return REPORT_FORM
+      .replace('EDVER',    encodeURIComponent(v.EDVER))
+      .replace('PPROVER',  encodeURIComponent(v.PPROVER))
+      .replace('PPROLANG', encodeURIComponent(v.PPROLANG))
+      .replace('LASTACT',  encodeURIComponent(v.LASTACT))
+      .replace('OSINFO',   encodeURIComponent(v.OSINFO));
+  }
+
+  /** 화면에 보여 주는 환경 정보 한 줄 */
+  function envLines() {
+    var v = reportValues();
+    return [v.EDVER, v.OSINFO, '프리미어 ' + v.PPROVER, '화면 언어 ' + v.PPROLANG];
   }
 
   function contactSection() {
@@ -378,45 +443,15 @@
     sec.appendChild(el('h2', null, '문의하기'));
     sec.appendChild(el('p', 'hint',
       '잘 안 되는 부분이나 있었으면 하는 기능을 알려주세요.<br>' +
-      '아래 버튼을 누르면 버전 정보가 채워진 메일이 열립니다.'));
-
-    var row = el('div', 'row');
-    var addr = el('code', 'contact-mail');
-    addr.textContent = CONTACT_EMAIL;
-    row.appendChild(addr);
-    sec.appendChild(row);
+      '아래 버튼을 누르면 버전 정보가 채워진 문의 창이 열립니다.'));
 
     var stat = el('div', 'status');
 
     var btns = el('div', 'row');
-    btns.appendChild(ui.button('btn primary', '메일 보내기', function () {
-      var body = [
-        '',
-        '',
-        '─────────────────',
-        '아래는 문제를 찾는 데 쓰이는 정보입니다. 지우지 말아주세요.'
-      ].concat(envLines()).join('\n');
-
-      var url = 'mailto:' + CONTACT_EMAIL +
-                '?subject=' + encodeURIComponent('[Eddie Drop ' + Eddie.version + '] 문의') +
-                '&body=' + encodeURIComponent(body);
-      Eddie.host.openUrl(url);
+    btns.appendChild(ui.button('btn primary', '문의하기', function () {
+      Eddie.host.openUrl(reportUrl());
       stat.className = 'status';
-      stat.textContent = '메일 프로그램이 열리지 않으면 위 주소로 직접 보내주세요.';
-    }));
-
-    btns.appendChild(ui.button('btn', '주소 복사', function () {
-      var ok = false;
-      try {
-        var t = document.createElement('textarea');
-        t.value = CONTACT_EMAIL;
-        document.body.appendChild(t);
-        t.select();
-        ok = document.execCommand('copy');
-        document.body.removeChild(t);
-      } catch (e) {}
-      ui.toast(ok ? '주소를 복사했습니다.' : '복사하지 못했습니다. 위 주소를 직접 적어주세요.');
-      ui.repin();
+      stat.textContent = '브라우저에 문의 창이 열립니다. 맨 아래 자동 입력 칸은 그대로 두고 보내주세요.';
     }));
 
     btns.appendChild(ui.button('btn', '환경 정보 복사', function () {
@@ -430,12 +465,18 @@
         ok = document.execCommand('copy');
         document.body.removeChild(t);
       } catch (e) {}
-      ui.toast(ok ? '환경 정보를 복사했습니다. 메일에 붙여넣어 주세요.' : '복사하지 못했습니다.');
+      ui.toast(ok ? '환경 정보를 복사했습니다.' : '복사하지 못했습니다.');
       ui.repin();
     }));
 
     sec.appendChild(btns);
     sec.appendChild(stat);
+
+    // 폼이 열리지 않을 때를 위해 메일 주소도 남겨 둔다
+    var mail = el('p', 'hint');
+    mail.innerHTML = '문의 창이 열리지 않으면 메일로 보내주세요 &mdash; ' +
+                     '<code class="contact-mail">' + CONTACT_EMAIL + '</code>';
+    sec.appendChild(mail);
 
     // 설정 화면은 프리미어 연결 확인보다 먼저 그려진다.
     // 그래서 프리미어 버전은 나중에 채워 넣는다.
